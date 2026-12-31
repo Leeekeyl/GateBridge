@@ -1,0 +1,14 @@
+{
+  "bot_token": "ВСТАВЬ_ТОКЕН",
+  "owner_id": 0,
+  "gate_name": "PalGate",
+  "owner_contact": "",
+  "adb_path": "adb.exe",
+  "ldconsole_path": "ldconsole.exe",
+  "gate_button_text": "",
+  "gate_button_resource_id": "",
+  "allow_coordinate_fallback": false,
+  "x_tap": 190,
+  "y_tap": 316,
+  "miniapp": false
+}

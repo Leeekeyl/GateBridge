@@ -1,0 +1,9 @@
+# Keep local credentials, user records, logs, screenshots and backups out of Git.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/config.example.json
+!/capture_tap.py
+!/gate_bot.py
