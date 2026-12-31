@@ -1,12 +1,16 @@
-# PalGate — Telegram-бот для управления воротами
+# GateBridge — управление доступом к воротам через Telegram
 
-[![Проверка прав доступа](https://github.com/Leeekeyl/pallgate2/actions/workflows/access.yml/badge.svg)](https://github.com/Leeekeyl/pallgate2/actions/workflows/access.yml) · [English](README.en.md) · [MIT](LICENSE)
+[![Проверка прав доступа](https://github.com/Leeekeyl/GateBridge/actions/workflows/access.yml/badge.svg)](https://github.com/Leeekeyl/GateBridge/actions/workflows/access.yml) · [English](README.en.md) · [MIT](LICENSE)
 
 **Один ПК с Windows, один аккаунт PalGate и отдельный доступ для каждого гостя.** Владелец входит в PalGate в эмуляторе LDPlayer на своём ПК. Гости нажимают «Открыть» в боте со своих аккаунтов Telegram. Им не нужны пароль владельца, эмулятор или приложение PalGate.
 
 ![Кнопки открытия ворот, статуса и управления в Telegram](docs/screenshots/menu.png)
 
-ПК должен оставаться включённым и подключённым к интернету. Бот проверяет права и через ADB нажимает кнопку в приложении. Статус показывает готовность отправить команду. Физическое положение ворот бот не отслеживает.
+ПК должен оставаться включённым и подключённым к интернету. GateBridge проверяет права и через ADB нажимает кнопку в приложении. Статус показывает готовность отправить команду.
+
+## Использование на практике
+
+За **56 дней** в журнале одной установки зарегистрировано **519 команд открытия** от **как минимум 12 аккаунтов Telegram**. Это обезличенная сводка по отправленным командам. Бот не отслеживает физическое положение ворот.
 
 ## Как дать доступ нескольким людям
 
@@ -23,9 +27,9 @@
 
 ## Демо без реальных ворот
 
-[![Владелец выдаёт доступ гостю и отзывает его](docs/demo-preview.png)](https://raw.githubusercontent.com/Leeekeyl/pallgate2/main/docs/pallgate2-demo.mp4)
+[![Владелец выдаёт доступ гостю и отзывает его](docs/demo-preview.png)](https://raw.githubusercontent.com/Leeekeyl/GateBridge/main/docs/pallgate2-demo.mp4)
 
-[Посмотреть видео · MP4 · 32 секунды](https://raw.githubusercontent.com/Leeekeyl/pallgate2/main/docs/pallgate2-demo.mp4). В ролике показана симуляция с русскими подписями без звука.
+[Скачать видео · MP4 · 32 секунды](https://raw.githubusercontent.com/Leeekeyl/GateBridge/main/docs/pallgate2-demo.mp4). В ролике показана симуляция с русскими подписями без звука.
 
 Для демо достаточно Python 3.12 и файла [gate_bot.py](gate_bot.py). Выполните в папке со скриптом
 
@@ -119,7 +123,7 @@ python gate_bot.py --demo --lang en
 
 ## Проверка прав доступа
 
-[GitHub Actions](https://github.com/Leeekeyl/pallgate2/actions/workflows/access.yml) запускает тесты в Windows и Linux при отправке коммитов, при открытии и обновлении pull request, а также вручную. Для локального запуска после установки зависимостей выполните
+[GitHub Actions](https://github.com/Leeekeyl/GateBridge/actions/workflows/access.yml) запускает тесты в Windows и Linux при отправке коммитов, при открытии и обновлении pull request, а также вручную. Для локального запуска после установки зависимостей выполните
 
 ```console
 python -X utf8 -m unittest discover -s tests -v

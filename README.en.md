@@ -1,10 +1,14 @@
-# PalGate for Telegram
+# GateBridge — Telegram Gate Access Management
 
 Manage gate access for individual Telegram users from one Windows computer. The bot checks each request, then uses ADB to tap the gate button in PalGate on LDPlayer. Guests use their own Telegram accounts. Only the host needs a signed-in PalGate account authorized to operate the gate.
 
-[Русский](README.md) · [Telegram screenshots](README.md#скриншоты-telegram-и-mini-app) · [Demo video · 32 s · Russian captions](https://raw.githubusercontent.com/Leeekeyl/pallgate2/main/docs/pallgate2-demo.mp4)
+[Русский](README.md) · [Telegram screenshots](README.md#скриншоты-telegram-и-mini-app) · [Download demo video · 32 s · Russian captions](https://raw.githubusercontent.com/Leeekeyl/GateBridge/main/docs/pallgate2-demo.mp4)
 
-Keep the computer online. The bot shows whether it can send the command. It has no sensor to confirm the physical position of the gate.
+Keep the computer online. GateBridge shows whether it can send a command.
+
+## Real-world usage
+
+Over **56 days**, one installation logged **519 open commands** from **at least 12 Telegram accounts**. These anonymized totals count commands sent. The bot has no sensor to confirm the physical position of the gate.
 
 ## Try it offline
 
@@ -61,6 +65,6 @@ If a data file is unreadable, the bot tries its `.bak` copy. If both user lists 
 
 ## Tests and license
 
-Run `.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v`. [GitHub Actions](.github/workflows/access.yml) runs offline tests on Windows and Linux with simulated Telegram and device calls.
+Run `.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v`. [GitHub Actions](https://github.com/Leeekeyl/GateBridge/actions/workflows/access.yml) runs offline tests on Windows and Linux with simulated Telegram and device calls.
 
 [MIT License](LICENSE)
