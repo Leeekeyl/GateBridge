@@ -48,6 +48,11 @@ class BotTestCase(unittest.IsolatedAsyncioTestCase):
         self.bot._last_successful_open_ts["ts"] = float("-inf")
         self.context = SimpleNamespace(args=[str(GUEST)], bot=Mock())
 
+    async def asyncTearDown(self):
+        # A successful command persists its log in a worker thread. Wait for
+        # the bot's background tasks before removing this test's directory.
+        await asyncio.gather(*self.bot._cleanup_tasks)
+
     async def request_open(self, uid=GUEST):
         await self.bot.handle_open_button(update_for(uid), self.context)
 
