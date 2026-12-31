@@ -2,6 +2,7 @@
 /*
 !/.gitignore
 !/README.md
+!/README.en.md
 !/LICENSE
 !/requirements.txt
 !/config.example.json
@@ -16,3 +17,19 @@
 /tests/*
 !/tests/test_access.py
 !/tests/test_demo.py
+
+# Only reviewed documentation assets may be published.
+!/docs/
+/docs/*
+!/docs/pallgate2-demo.mp4
+!/docs/demo-preview.png
+!/docs/screenshots/
+/docs/screenshots/*
+!/docs/screenshots/menu.png
+!/docs/screenshots/status.png
+!/docs/screenshots/admin.png
+!/docs/screenshots/diagnostics.png
+!/docs/screenshots/subscriptions.png
+!/docs/screenshots/people.png
+!/docs/screenshots/active.png
+!/docs/screenshots/expired.png

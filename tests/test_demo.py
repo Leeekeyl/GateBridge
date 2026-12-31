@@ -41,8 +41,28 @@ class OfflineDemoTests(unittest.TestCase):
         self.assertIn("Нужна активная подписка", result.stdout)
         self.assertIn("Отказ. Гость заблокирован.", result.stdout)
 
+    def test_english_demo(self):
+        result = self.run_demo("--demo", "--lang", "en")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.count("The simulator opened the gate."), 1)
+        self.assertIn("The owner revoked access.", result.stdout)
+        self.assertTrue(result.stdout.rstrip().endswith("The guest is not on the access list."))
+        self.assertNotRegex(result.stdout, "[А-Яа-яЁё]")
+
+    def test_english_interactive_access_changes(self):
+        result = self.run_demo("--demo", "--interactive", "--lang", "en",
+                               commands="x\n1\n2\n4\n2\n5\n2\n0\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Choose an action", result.stdout)
+        self.assertIn("Enter a number from 0 to 5.", result.stdout)
+        self.assertEqual(result.stdout.count("The simulator opened the gate."), 1)
+        self.assertIn("An active subscription or free access is required.", result.stdout)
+        self.assertIn("Access denied. The guest is blocked.", result.stdout)
+        self.assertNotRegex(result.stdout, "[А-Яа-яЁё]")
+
     def test_invalid_options_do_not_launch_the_live_bot(self):
-        for options in [("--interactive",), ("--demo", "--typo")]:
+        for options in [("--interactive",), ("--demo", "--typo"),
+                        ("--lang", "en"), ("--demo", "--lang", "unknown")]:
             with self.subTest(options=options):
                 result = self.run_demo(*options)
                 self.assertEqual(result.returncode, 2)

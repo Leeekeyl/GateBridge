@@ -1,6 +1,7 @@
 {
   "bot_token": "ВСТАВЬ_ТОКЕН",
   "owner_id": 0,
+  "language": "ru",
   "gate_name": "PalGate",
   "owner_contact": "",
   "adb_path": "adb.exe",
