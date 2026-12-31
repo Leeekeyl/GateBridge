@@ -7,3 +7,12 @@
 !/config.example.json
 !/capture_tap.py
 !/gate_bot.py
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/access.yml
+!/tests/
+/tests/*
+!/tests/test_access.py
+!/tests/test_demo.py

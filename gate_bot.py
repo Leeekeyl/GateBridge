@@ -3,6 +3,7 @@
 PalGate Telegram-бот — консольная версия (одно окно).
 
 Запуск:  python gate_bot.py
+Демо:    python gate_bot.py --demo
 Остановка: Ctrl+C в этом же окне (штатно и надёжно).
 
 Кнопки "Открыть" и "Статус" находятся в самом Telegram, внизу у поля ввода
@@ -14,6 +15,8 @@ import asyncio
 import base64
 import zlib
 from collections import OrderedDict
+from collections.abc import Callable
+from enum import Enum
 import ast
 import difflib
 import hashlib
@@ -37,6 +40,86 @@ import xml.etree.ElementTree as ET
 import zipfile
 from urllib.parse import quote, unquote
 from datetime import datetime, timedelta
+
+
+class GatePermission(Enum):
+    DENIED = "denied"
+    SUBSCRIPTION_REQUIRED = "subscription_required"
+    GRANTED = "granted"
+
+
+def gate_permission(uid: int, allowed: set[int], blocked: set[int],
+                    has_subscription: Callable[[int], bool]) -> GatePermission:
+    if uid in blocked or uid not in allowed:
+        return GatePermission.DENIED
+    if not has_subscription(uid):
+        return GatePermission.SUBSCRIPTION_REQUIRED
+    return GatePermission.GRANTED
+
+
+def _demo_commands():
+    print("1 — выдать доступ   2 — открыть   3 — отозвать доступ")
+    print("4 — убрать бесплатный доступ   5 — заблокировать   0 — выход")
+    while True:
+        try:
+            choice = input("Выберите действие (0–5) > ").strip()
+        except (EOFError, KeyboardInterrupt):
+            return
+        if choice == "0":
+            return
+        if choice not in {"1", "2", "3", "4", "5"}:
+            print("Введите число от 0 до 5.")
+            continue
+        yield choice
+
+
+def run_demo(interactive: bool) -> None:
+    """Вымышленные данные живут только до завершения процесса."""
+    guest = 2
+    allowed, blocked, free_users = set(), set(), set()
+    print("PalGate • Демо. Telegram, ADB и реальные ворота отключены.")
+    commands = _demo_commands() if interactive else ("1", "2", "3", "2")
+    for command in commands:
+        if command == "1":
+            blocked.discard(guest)
+            allowed.add(guest)
+            free_users.add(guest)
+            print("Владелец добавил гостя и выдал бесплатный доступ.")
+        elif command == "2":
+            print("Гость нажал «Открыть».")
+            decision = gate_permission(guest, allowed, blocked, free_users.__contains__)
+            if decision is GatePermission.GRANTED:
+                print("Симулятор открыл ворота.")
+            elif decision is GatePermission.SUBSCRIPTION_REQUIRED:
+                print("Отказ. Нужна активная подписка или бесплатный доступ.")
+            elif guest in blocked:
+                print("Отказ. Гость заблокирован.")
+            else:
+                print("Отказ. Гостя нет в списке разрешённых.")
+        elif command == "3":
+            allowed.discard(guest)
+            print("Владелец отозвал доступ.")
+        elif command == "4":
+            free_users.discard(guest)
+            print("Бесплатный доступ отключён.")
+        elif command == "5":
+            blocked.add(guest)
+            print("Владелец заблокировал гостя.")
+
+
+# Exit before importing Telegram, reading config, starting tunnels or touching ADB.
+if __name__ == "__main__" and sys.argv[1:]:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="PalGate", allow_abbrev=False)
+    parser.add_argument("--demo", action="store_true", help="показать автономный пример")
+    parser.add_argument("--interactive", action="store_true", help="выбирать действия в демо")
+    options = parser.parse_args()
+    if not options.demo:
+        parser.error("для интерактивного режима укажите --demo --interactive")
+    run_demo(options.interactive)
+    sys.exit(0)
+
 
 from telegram import (
     Update, ReplyKeyboardMarkup, KeyboardButton, InputMediaPhoto,
@@ -2378,10 +2461,11 @@ async def _record_open_safe(who: str, uid: int) -> None:
 
 async def handle_open_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
-    if user.id in blocked_users or user.id not in allowed_users:
+    permission = gate_permission(user.id, allowed_users, blocked_users, sub_active)
+    if permission is GatePermission.DENIED:
         await reply_clean(update, context, "⛔ Нет доступа\nПопроси владельца добавить тебя.")
         return
-    if not sub_active(user.id):
+    if permission is GatePermission.SUBSCRIPTION_REQUIRED:
         await reply_clean(update, context, sub_gate_text(user.id), parse_mode=ParseMode.HTML,
                           reply_markup=main_keyboard(user.id), persistent=True)
         return
@@ -2486,7 +2570,7 @@ async def handle_open_button(update: Update, context: ContextTypes.DEFAULT_TYPE)
         async with gate_lock:
             _last_fail.update(info=None, png=None)
             # Права могли измениться, пока владелец/фон готовил устройство.
-            if user.id in blocked_users or user.id not in allowed_users or not sub_active(user.id):
+            if gate_permission(user.id, allowed_users, blocked_users, sub_active) is not GatePermission.GRANTED:
                 await show_result("🔒 Доступ к открытию сейчас недоступен.")
                 return
             who = f"@{user.username}" if user.username else user.first_name
